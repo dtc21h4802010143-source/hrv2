@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hệ thống Quản lý KPI</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main id="login-view" class="login-shell">
+      <section class="login-panel">
+        <div class="brand-mark">K</div>
+        <h1>Hệ thống Quản lý KPI</h1>
+        <p>Hệ thống Quản lý Công việc và Đánh giá KPI Nhân viên</p>
+        <form id="login-form" class="form-grid">
+          <label>Email<input id="login-email" type="email" value="admin@example.com" autocomplete="username" required></label>
+          <label>Mat khau<input id="login-password" type="password" value="123456" autocomplete="current-password" required></label>
+          <button type="submit">Dang nhap</button>
+          <div id="login-error" class="error"></div>
+        </form>
+        <div class="demo-box">
+          <strong>Tài khoản demo</strong>
+          <span>Quản trị viên: admin@example.com / 123456</span>
+          <span>Quản lý: manager1@example.com / 123456</span>
+          <span>Nhân viên: employee01@example.com / 123456</span>
+        </div>
+      </section>
+    </main>
+
+    <main id="app-view" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="sidebar-brand"><span class="brand-mark small">K</span><strong>HRMS KPI</strong></div>
+        <button class="nav-button active" data-view="dashboard">Bảng điều khiển</button>
+        <button class="nav-button" data-view="employees">Nhân viên</button>
+        <button class="nav-button" data-view="tasks">Công việc</button>
+        <button class="nav-button" data-view="kpis">KPI</button>
+        <button class="nav-button" data-view="chatbot">Chat nội bộ</button>
+      </aside>
+
+      <section class="content">
+        <header class="topbar">
+          <div>
+            <span class="eyebrow">Chế độ demo</span>
+            <strong id="current-user"></strong>
+            <span id="current-role"></span>
+          </div>
+          <div class="top-actions">
+            <button id="theme-button" class="secondary" type="button">Chế độ tối</button>
+            <button id="logout-button" class="secondary" type="button">Đăng xuất</button>
+          </div>
+        </header>
+
+        <section id="dashboard" class="view">
+          <div class="page-title">
+            <div>
+              <h1>Bảng điều khiển tổng quan</h1>
+              <p>Dữ liệu demo tự động: người dùng, dự án, công việc, KPI và thông báo.</p>
+            </div>
+            <div class="export-actions admin-only">
+              <button type="button" class="secondary" data-export="employees">Xuất nhân viên</button>
+              <button type="button" class="secondary" data-export="tasks">Xuất công việc</button>
+              <button type="button" class="secondary" data-export="kpis">Xuất KPI</button>
+              <button type="button" class="secondary" data-export="dashboard-csv">Xuất CSV tổng hợp</button>
+              <button type="button" data-export="dashboard-pdf">Xuất PDF</button>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <article><span>Nhân viên</span><strong id="stat-employees">0</strong></article>
+            <article><span>Dự án</span><strong id="stat-projects">0</strong></article>
+            <article><span>Công việc</span><strong id="stat-tasks">0</strong></article>
+            <article><span>Hoàn thành</span><strong id="stat-completed">0</strong></article>
+            <article><span>Quá hạn</span><strong id="stat-overdue">0</strong></article>
+            <article><span>KPI trung bình</span><strong id="stat-kpi">0</strong></article>
+          </div>
+          <div class="kpi-card-grid">
+            <article class="kpi-card good"><span>🏆 KPI cao nhất</span><strong id="stat-kpi-highest">0</strong></article>
+            <article class="kpi-card warn"><span>📉 KPI thấp nhất</span><strong id="stat-kpi-lowest">0</strong></article>
+            <article class="kpi-card info"><span>✅ Tỷ lệ hoàn thành</span><strong id="stat-completion-rate">0%</strong></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel wide"><h2>Biểu đồ KPI theo tháng</h2><div id="monthly-kpi-chart" class="chart"></div></section>
+            <section class="panel"><h2>Cơ cấu trạng thái công việc</h2><div id="status-pie-chart" class="chart"></div></section>
+            <section class="panel"><h2>Top 10 xếp hạng nhân viên</h2><div id="ranking-chart" class="chart"></div></section>
+            <section class="panel"><h2>KPI theo phòng ban</h2><div id="department-kpi-chart" class="chart"></div></section>
+            <section class="panel wide"><h2>Hiệu suất nhân viên</h2><div id="employee-performance-chart" class="chart"></div></section>
+            <section class="panel"><h2>Top 5 cần cải thiện</h2><div id="improvement-list" class="activity-list"></div></section>
+            <section class="panel wide"><h2>Tiến độ dự án</h2><div id="project-progress-chart" class="chart"></div></section>
+            <section class="panel"><h2>Công việc sắp đến hạn</h2><div id="upcoming-task-list" class="activity-list"></div></section>
+            <section class="panel"><h2>Công việc theo phòng ban</h2><div id="department-chart" class="chart"></div></section>
+            <section class="panel"><h2>Hoạt động gần đây</h2><div id="recent-activities" class="activity-list"></div></section>
+          </div>
+        </section>
+
+        <section id="employees" class="view hidden">
+          <h1>Nhân viên</h1>
+          <form id="employee-form" class="panel form-row admin-only">
+            <input type="hidden" id="employee-id">
+            <input id="employee-name" placeholder="Họ tên" required>
+            <input id="employee-email" placeholder="Email" type="email" required>
+            <input id="employee-department" placeholder="Phòng ban">
+            <input id="employee-position" placeholder="Chức vụ">
+            <input id="employee-rating" placeholder="Điểm đánh giá quản lý 0-100" type="number" min="0" max="100" step="1">
+            <select id="employee-role"><option value="Employee">Nhân viên</option><option value="Manager">Quản lý</option><option value="Admin">Quản trị viên</option></select>
+            <button type="submit">Luu</button>
+            <button type="button" id="employee-reset" class="secondary">Moi</button>
+          </form>
+          <div class="panel table-wrap"><table><thead><tr><th>Tên</th><th>Email</th><th>Vai trò</th><th>Phòng ban</th><th>Đánh giá</th><th></th></tr></thead><tbody id="employee-table"></tbody></table></div>
+        </section>
+
+        <section id="tasks" class="view hidden">
+          <h1>Công việc</h1>
+          <form id="task-form" class="panel form-row manager-only">
+            <input type="hidden" id="task-id">
+            <input id="task-title" placeholder="Tiêu đề" required>
+            <input id="task-description" placeholder="Mô tả">
+            <select id="task-project" required></select>
+            <select id="task-assignee" required></select>
+            <select id="task-status"><option value="Todo">Cần làm</option><option value="In Progress">Đang thực hiện</option><option value="Completed">Hoàn thành</option></select>
+            <select id="task-priority"><option value="Low">Thấp</option><option value="Medium" selected>Trung bình</option><option value="High">Cao</option><option value="Critical">Khẩn cấp</option></select>
+            <select id="task-difficulty"><option value="Easy">Dễ</option><option value="Medium" selected>Trung bình</option><option value="Hard">Khó</option></select>
+            <input id="task-due" type="date" required>
+            <button type="submit">Luu</button>
+            <button type="button" id="task-reset" class="secondary">Moi</button>
+          </form>
+          <div class="panel table-wrap"><table><thead><tr><th>Công việc</th><th>Dự án</th><th>Nhân viên</th><th>Trạng thái</th><th>Độ ưu tiên</th><th>Độ khó</th><th>Hạn</th><th></th></tr></thead><tbody id="task-table"></tbody></table></div>
+        </section>
+
+        <section id="kpis" class="view hidden">
+          <h1>KPI</h1>
+          <div class="panel table-wrap"><table><thead><tr><th>Nhân viên</th><th>Được giao</th><th>Hoàn thành</th><th>Đúng hạn</th><th>Năng suất</th><th>Tiến độ</th><th>Chất lượng</th><th>KPI</th><th>Xếp hạng</th><th>Xu hướng</th></tr></thead><tbody id="kpi-table"></tbody></table></div>
+        </section>
+
+        <section id="chatbot" class="view hidden">
+          <h1>Chat nội bộ thông minh</h1>
+          <div class="chat-layout">
+            <div class="panel chat-panel"><div id="chat-log" class="chat-log"></div><form id="chat-form" class="chat-form"><input id="chat-question" placeholder="Hỏi: Ai có KPI cao nhất? Tóm tắt tình hình hệ thống..." required><button type="submit">Gửi</button></form></div>
+            <div class="panel"><h2>Thông báo</h2><div id="notification-list" class="activity-list"></div></div>
+          </div>
+        </section>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

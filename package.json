@@ -1,0 +1,14 @@
+{
+  "name": "hrms-kpi-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MVP for employee task management and KPI evaluation",
+  "scripts": {
+    "start": "node app/server.js",
+    "dev": "node app/server.js",
+    "seed": "node app/server.js --seed-only"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
